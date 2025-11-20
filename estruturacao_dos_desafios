@@ -1,0 +1,203 @@
+
+DESAFIO - Parte 1
+
+Você recebeu uma solicitação para parametrizar um formulário contendo os seguintes campos:
+•	Código de Identificação
+•	Comprimento (m)
+•	Largura (m)
+•	Espessura (cm)
+•	Área (m²)
+•	Volume (m³)
+•	Observações
+Sua tarefa é estruturar esse formulário em JSON, seguindo as orientações abaixo:
+1.	Cada campo deve conter as seguintes chaves:
+a.	id: Número de identificação único e sequencial do campo
+b.	apiName: Nome da variável que será usada para cálculos.
+c.	displayName: Nome do campo exibido para o usuário.
+d.	dataType: Tipo de dado do campo (usar "float" ou "string").
+
+2.	Para os campos Área (m²) e Volume (m³), defina uma lógica de cálculo na chave “logic”  utilizando as operações do JSONLogic:
+a.	Área (m²) = Comprimento × Largura
+b.	Volume (m³) = Comprimento × Largura × Espessura
+Exemplo de formulário:
+
+{
+  "formulario": [
+    {
+      "id": 1,
+      "displayName": "Exemplo",
+      "apiName": "exemplo",
+      "dataType": "string"
+    },
+    {
+      "id": 2,
+      "displayName": "Exemplo 2",
+      "apiName": "exemplo2",
+      "dataType": "float",
+      "logic": {}
+    }
+  ]
+}
+
+
+
+Resposta do desafio 1:
+
+A seguir, apresento a estrutura do formulário solicitado, contendo todos os campos parametrizados conforme as orientações.
+Os cálculos de Área (m²) e Volume (m³) foram implementados utilizando JSONLogic, respeitando as dependências entre os campos.
+
+{
+  "formulario": [
+    {
+      "id": 1,
+      "displayName": "Código de Identificação",
+      "apiName": "codigo_identificacao",
+      "dataType": "string"
+    },
+    {
+      "id": 2,
+      "displayName": "Comprimento (m)",
+      "apiName": "comprimento",
+      "dataType": "float"
+    },
+    {
+      "id": 3,
+      "displayName": "Largura (m)",
+      "apiName": "largura",
+      "dataType": "float"
+    },
+    {
+      "id": 4,
+      "displayName": "Espessura (cm)",
+      "apiName": "espessura",
+      "dataType": "float"
+    },
+    {
+      "id": 5,
+      "displayName": "Área (m²)",
+      "apiName": "area",
+      "dataType": "float",
+      "logic": {
+        "*": [
+          { "var": "comprimento" },
+          { "var": "largura" }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "displayName": "Volume (m³)",
+      "apiName": "volume",
+      "dataType": "float",
+      "logic": {
+        "*": [
+          { "var": "comprimento" },
+          { "var": "largura" },
+          {
+            "/": [
+              { "var": "espessura" },
+              100
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "displayName": "Observações",
+      "apiName": "observacoes",
+      "dataType": "string"
+    }
+  ]
+}
+
+
+Explicação da Solução
+
+1. Organização dos campos
+Os campos foram estruturados seguindo o padrão de objeto com:
+- id sequencial
+- apiName em formato adequado para uso em cálculos
+- displayName descritivo para o usuário
+- dataType conforme orientado ("float" ou "string")
+
+2. Lógica aplicada com JSONLogic
+- Área (m²): multiplicação direta entre comprimento e largura.
+- Volume (m³): multiplicação entre comprimento, largura e espessura.
+-- A espessura foi fornecida em centímetros, portanto converti para metros usando espessura / 100, assegurando precisão no cálculo.
+
+
+
+
+
+Desafio Parte 2
+
+Agora que você estruturou o formulário em JSON, sua próxima tarefa é desenvolver uma função em Python que adiciona um novo campo na lista “formulario”: []
+1.	A função recebe dois parâmetros:
+ a. O dicionário gerado na parte 1 contendo os campos parametrizados.
+ b. O dicionário do campo novo a ser adicionado.
+
+2.	O novo campo deve ser adicionado no começo da lista.
+3.	O campo adicionado deve conter um id único e sequencial definido dinamicamente pela função da seguinte forma:
+ a. O id do novo campo deve ser 1 número maior que o maior id presente na lista.
+ b. Se a lista estiver vazia, o primeiro campo deve começar com id 1.
+4.	A função deve retornar o dicionário com o formulário atualizado.
+
+
+Resposta do desafio 2:
+
+1-
+Função em Python 
+
+def adicionar_campo(formulario_dict, campo_novo):
+    # Obtém a lista atual de campos
+    campos = formulario_dict.get("formulario", [])
+
+    # Definição do novo id:
+    # Se estiver vazio, começa em 1. Caso contrário, pega o maior id e soma 1.
+    if not campos:
+        novo_id = 1
+    else:
+        novo_id = max(campo["id"] for campo in campos) + 1
+
+    # Adiciona dinamicamente o novo id ao campo
+    campo_novo_completo = {
+        "id": novo_id,
+        **campo_novo
+    }
+
+    # Insere o novo campo no começo da lista
+    campos.insert(0, campo_novo_completo)
+
+    # Retorna o dicionário atualizado
+    return {
+        "formulario": campos
+    }
+
+
+2-
+- Se a lista de campos estiver vazia → o id começa em 1
+- Caso contrário → encontra o maior id existente e soma +1
+
+Exemplo:
+Se os IDs atuais forem [1, 2, 3, 7], o novo campo receberá id 8.
+
+
+3. Inserção no início da lista
+- Foi utilizado insert(0, ...) para adicionar o campo na primeira posição, conforme solicitado.
+
+4. Retorno do formulário atualizado
+- A função devolve um novo dicionário contendo a lista atualizada.
+
+
+Exemplo de uso em python
+campo_novo = {
+    "displayName": "Material",
+    "apiName": "material",
+    "dataType": "string"
+}
+
+formulario_atualizado = adicionar_campo(formulario_json, campo_novo)
+
+
+
